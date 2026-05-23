@@ -1,0 +1,80 @@
+﻿@model DailyLedgerSystem.Models.Customer
+@{
+    ViewData["Title"] = "Customer Detail";
+}
+
+<div class="panel-card mb-4">
+    <div class="panel-header">
+        <h5>@Model.Name</h5>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning text-white">
+            <i class="fa-solid fa-pen"></i> Edit
+        </a>
+    </div>
+
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                <small class="text-muted">Mobile</small>
+                <div>@Model.Mobile</div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <small class="text-muted">Email</small>
+                <div>@Model.Email</div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <small class="text-muted">Status</small>
+                <div>
+                    @if (Model.Status)
+                    {
+                        <span class="badge bg-success">Active</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">Inactive</span>
+                    }
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <small class="text-muted">Created</small>
+                <div>@Model.CreatedDate.ToString("dd-MM-yyyy")</div>
+            </div>
+        </div>
+
+        <small class="text-muted">Address</small>
+        <div>@Model.Address</div>
+    </div>
+</div>
+
+<div class="panel-card">
+    <div class="panel-header">
+        <h5>Item History</h5>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-admin datatable">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                    <th>Total</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.DailyEntries.OrderByDescending(x => x.EntryDate))
+                {
+                    <tr>
+                        <td>@item.EntryDate.ToString("dd-MM-yyyy")</td>
+                        <td>@item.Product?.ProductName</td>
+                        <td>@item.Quantity</td>
+                        <td>₹@item.Price.ToString("0.00")</td>
+                        <td class="fw-bold">₹@item.TotalAmount.ToString("0.00")</td>
+                        <td>@item.Notes</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

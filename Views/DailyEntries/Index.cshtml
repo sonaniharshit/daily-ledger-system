@@ -1,0 +1,81 @@
+﻿@model IEnumerable<DailyLedgerSystem.Models.DailyEntry>
+@{
+    ViewData["Title"] = "Daily Entries";
+}
+
+<div class="panel-card">
+    <div class="panel-header">
+        <h5>Daily Entries</h5>
+        <a class="btn btn-primary" asp-action="Create">
+            <i class="fa-solid fa-plus"></i> Add Entry
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-admin datatable">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                    <th>Total</th>
+                    <th>Notes</th>
+                    <th style="width:220px;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var mobile = item.Customer?.Mobile ?? "";
+                    mobile = mobile.Replace("+", "").Replace(" ", "").Replace("-", "").Replace("(", "").Replace(")", "");
+
+                    if (mobile.Length == 10)
+                    {
+                        mobile = "91" + mobile;
+                    }
+
+                    var whatsappMessage =
+                    $"Hello {item.Customer?.Name}, your item entry has been added.%0A%0A" +
+                    $"Date: {item.EntryDate:dd-MM-yyyy}%0A" +
+                    $"Item: {item.Product?.ProductName}%0A" +
+                    $"Quantity: {item.Quantity}%0A" +
+                    $"Rate: ₹{item.Price:0.00}%0A" +
+                    $"Total: ₹{item.TotalAmount:0.00}%0A%0A" +
+                    $"Thank you.";
+
+                    var whatsappUrl = $"https://wa.me/{mobile}?text={whatsappMessage}";
+
+                    <tr>
+                        <td>@item.EntryDate.ToString("dd-MM-yyyy")</td>
+                        <td>@item.Customer?.Name</td>
+                        <td>@item.Product?.ProductName</td>
+                        <td>@item.Quantity</td>
+                        <td>₹@item.Price.ToString("0.00")</td>
+                        <td class="fw-bold">₹@item.TotalAmount.ToString("0.00")</td>
+                        <td>@item.Notes</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="@whatsappUrl" target="_blank" class="btn btn-sm btn-success">
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                </a>
+
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning text-white">
+                                    <i class="fa-solid fa-pen"></i>
+                                </a>
+
+                                <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this daily entry?')">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

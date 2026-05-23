@@ -1,0 +1,173 @@
+﻿@model DailyLedgerSystem.ViewModels.DailyEntryCreateViewModel
+
+@{
+    ViewData["Title"] = "Add Daily Entry";
+}
+
+<div class="form-card">
+    <h4 class="mb-4">Add Daily Entry</h4>
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">
+                Customer <span class="text-danger">*</span>
+            </label>
+
+            <select asp-for="CustomerId"
+                    asp-items="Model.Customers"
+                    class="form-select">
+                <option value="0">Select Customer</option>
+            </select>
+
+            <span asp-validation-for="CustomerId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">
+                Product / Item <span class="text-danger">*</span>
+            </label>
+
+            <select asp-for="ProductId"
+                    asp-items="Model.Products"
+                    class="form-select"
+                    id="ProductId">
+                <option value="0">Select Product</option>
+            </select>
+
+            <span asp-validation-for="ProductId" class="text-danger"></span>
+        </div>
+
+        <div class="row">
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="Quantity" class="form-label fw-semibold">
+                    Quantity <span class="text-danger">*</span>
+                </label>
+
+                <input asp-for="Quantity"
+                       type="number"
+                       step="0.01"
+                       min="0.01"
+                       class="form-control"
+                       id="Quantity"
+                       placeholder="Enter quantity" />
+
+                <span asp-validation-for="Quantity" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="Price" class="form-label fw-semibold">
+                    Price <span class="text-danger">*</span>
+                </label>
+
+                <input asp-for="Price"
+                       type="number"
+                       step="0.01"
+                       min="0.01"
+                       class="form-control"
+                       id="Price"
+                       placeholder="Enter price" />
+
+                <span asp-validation-for="Price" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label class="form-label fw-semibold">
+                    Total
+                </label>
+
+                <input type="text"
+                       class="form-control fw-bold"
+                       id="Total"
+                       readonly />
+            </div>
+
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="EntryDate" class="form-label fw-semibold">
+                Entry Date <span class="text-danger">*</span>
+            </label>
+
+            <input asp-for="EntryDate"
+                   type="date"
+                   class="form-control" />
+
+            <span asp-validation-for="EntryDate" class="text-danger"></span>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="Notes" class="form-label fw-semibold">
+                Notes
+            </label>
+
+            <textarea asp-for="Notes"
+                      class="form-control"
+                      rows="3"
+                      placeholder="Optional notes"></textarea>
+
+            <span asp-validation-for="Notes" class="text-danger"></span>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-floppy-disk"></i>
+                Save Entry
+            </button>
+
+            <a asp-action="Index" class="btn btn-light">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        function calculateTotal() {
+
+            let qty = parseFloat($("#Quantity").val()) || 0;
+            let price = parseFloat($("#Price").val()) || 0;
+
+            let total = qty * price;
+
+            $("#Total").val(total.toFixed(2));
+        }
+
+        $("#Quantity, #Price").on("input", function () {
+            calculateTotal();
+        });
+
+        $("#ProductId").change(function () {
+
+            let productId = $(this).val();
+
+            if (!productId || productId === "0") {
+
+                $("#Price").val("");
+                calculateTotal();
+                return;
+            }
+
+            $.get('/DailyEntries/GetProductPrice',
+                { productId: productId },
+                function (data) {
+
+                    $("#Price").val(data.price);
+                    calculateTotal();
+                });
+        });
+
+        calculateTotal();
+
+    </script>
+}

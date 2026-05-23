@@ -1,0 +1,95 @@
+﻿@model DailyLedgerSystem.Models.Customer
+
+<div class="row mb-4">
+
+    <div class="col-md-3">
+        <small class="text-muted">Customer Name</small>
+        <div >@Model.Name</div>
+    </div>
+
+    <div class="col-md-3">
+        <small class="text-muted">Mobile</small>
+        <div>@Model.Mobile</div>
+    </div>
+
+    <div class="col-md-3">
+        <small class="text-muted">Email</small>
+        <div >@Model.Email</div>
+    </div>
+
+    <div class="col-md-3">
+        <small class="text-muted">Status</small>
+        <div>
+            @if (Model.Status)
+            {
+                <span class="badge bg-success">Active</span>
+            }
+            else
+            {
+                <span class="badge bg-danger">Inactive</span>
+            }
+        </div>
+    </div>
+
+</div>
+
+<div class="mb-4">
+    <small class="text-muted">Address</small>
+    <div>@Model.Address</div>
+</div>
+
+<div class="panel-card">
+
+    <div class="panel-header">
+        <h5>Customer Item History</h5>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-admin datatable">
+
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Item</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                    <th>Total</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @if (Model.DailyEntries.Any())
+                {
+                    foreach (var item in Model.DailyEntries.OrderByDescending(x => x.EntryDate))
+                    {
+                        <tr>
+                            <td>@item.EntryDate.ToString("dd-MM-yyyy")</td>
+                            <td>@item.Product?.ProductName</td>
+                            <td>@item.Quantity</td>
+                            <td>₹@item.Price.ToString("0.00")</td>
+                            <td class="fw-bold">
+                                ₹@item.TotalAmount.ToString("0.00")
+                            </td>
+                            <td>@item.Notes</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            No data available
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

@@ -1,0 +1,114 @@
+﻿@model IEnumerable<DailyLedgerSystem.Models.MonthlyBill>
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<div class="panel-card mb-4">
+    <div class="panel-header">
+        <h5>Report Filters</h5>
+    </div>
+
+    <div class="panel-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-2">
+                <input type="date"
+                       name="startDate"
+                       value="@ViewBag.StartDate"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-2">
+                <input type="date"
+                       name="endDate"
+                       value="@ViewBag.EndDate"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-3">
+                <select name="customerId" class="form-select">
+                    <option value="">All Customers</option>
+                    @foreach (var c in ViewBag.Customers)
+                    {
+                        <option value="@c.Id" selected="@(ViewBag.CustomerId == c.Id)">
+                            @c.Name
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="Paid" selected="@(ViewBag.Status == "Paid")">Paid</option>
+                    <option value="PartialPaid" selected="@(ViewBag.Status == "PartialPaid")">Partial Paid</option>
+                    <option value="Unpaid" selected="@(ViewBag.Status == "Unpaid")">Unpaid</option>
+                </select>
+            </div>
+
+            <div class="col-md-3 d-flex gap-2">
+                <button class="btn btn-primary">
+                    <i class="fa-solid fa-search"></i> Search
+                </button>
+
+                <a asp-action="ExportExcel"
+                   asp-route-startDate="@ViewBag.StartDate"
+                   asp-route-endDate="@ViewBag.EndDate"
+                   asp-route-customerId="@ViewBag.CustomerId"
+                   asp-route-status="@ViewBag.Status"
+                   class="btn btn-success">
+                    <i class="fa-solid fa-file-excel"></i> Excel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="panel-card">
+    <div class="panel-header">
+        <h5>Report Result</h5>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-admin datatable">
+            <thead>
+                <tr>
+                    <th>Invoice No</th>
+                    <th>Customer</th>
+                    <th>Generated Date</th>
+                    <th>Total</th>
+                    <th>Paid</th>
+                    <th>Pending</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.InvoiceNumber</td>
+                        <td>@item.Customer?.Name</td>
+                        <td>@item.GeneratedDate.ToString("dd-MMM-yyyy")</td>
+                        <td>₹@item.TotalAmount.ToString("0.00")</td>
+                        <td>₹@item.PaidAmount.ToString("0.00")</td>
+                        <td>₹@item.PendingAmount.ToString("0.00")</td>
+                        <td>
+                            @if (item.Status == DailyLedgerSystem.Models.BillStatus.Paid)
+                            {
+                                <span class="badge bg-success">Paid</span>
+                            }
+                            else if (item.Status == DailyLedgerSystem.Models.BillStatus.PartialPaid)
+                            {
+                                <span class="badge bg-warning text-dark">Partial Paid</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Unpaid</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

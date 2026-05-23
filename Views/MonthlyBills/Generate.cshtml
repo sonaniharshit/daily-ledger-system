@@ -1,0 +1,78 @@
+﻿@model DailyLedgerSystem.ViewModels.GenerateBillViewModel
+
+@{
+    ViewData["Title"] = "Generate Bill";
+}
+
+<div class="form-card">
+    <h4 class="mb-4">Generate Monthly Bill</h4>
+
+    <form asp-action="Generate" method="post">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="CustomerId" class="form-label fw-semibold">
+                Customer <span class="text-danger">*</span>
+            </label>
+
+            <select asp-for="CustomerId"
+                    asp-items="Model.Customers"
+                    class="form-select">
+                <option value="0">Select Customer</option>
+            </select>
+
+            <span asp-validation-for="CustomerId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Month" class="form-label fw-semibold">
+                Month <span class="text-danger">*</span>
+            </label>
+
+            <select asp-for="Month" class="form-select">
+                <option value="0">Select Month</option>
+
+                @for (int i = 1; i <= 12; i++)
+                {
+                    <option value="@i">
+                        @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(i)
+                    </option>
+                }
+            </select>
+
+            <span asp-validation-for="Month" class="text-danger"></span>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="Year" class="form-label fw-semibold">
+                Year <span class="text-danger">*</span>
+            </label>
+
+            <input asp-for="Year"
+                   type="number"
+                   min="2000"
+                   max="2100"
+                   class="form-control"
+                   placeholder="Enter year" />
+
+            <span asp-validation-for="Year" class="text-danger"></span>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-file-invoice"></i>
+                Generate Bill
+            </button>
+
+            <a asp-action="Index" class="btn btn-light">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

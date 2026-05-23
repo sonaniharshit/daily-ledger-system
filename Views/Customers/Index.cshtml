@@ -1,0 +1,136 @@
+﻿@model IEnumerable<DailyLedgerSystem.Models.Customer>
+@{
+    ViewData["Title"] = "Customers";
+}
+
+<div class="panel-card">
+    <div class="panel-header">
+        <h5>Customer Management</h5>
+        <a class="btn btn-primary" asp-action="Create">
+            <i class="fa-solid fa-plus"></i> Add Customer
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-admin datatable">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Mobile</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th style="width:220px;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Name</td>
+                        <td>@item.Mobile</td>
+                        <td>@item.Email</td>
+                        <td>
+                            @if (item.Status)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Inactive</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button type="button"
+                                        class="btn btn-sm btn-info text-white btn-view-customer"
+                                        data-id="@item.Id">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning text-white">
+                                    <i class="fa-solid fa-pen"></i>
+                                </a>
+
+                                <form asp-action="Delete"
+                                      asp-route-id="@item.Id"
+                                      method="post"
+                                      style="display:inline;"
+                                      onsubmit="return confirm('Delete this customer?')">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="modal fade"
+     id="customerDetailModal"
+     tabindex="-1"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg">
+
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fa-solid fa-user"></i>
+                    Customer Details
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body" id="customerDetailContent">
+
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary"></div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+@section Scripts {
+
+    <script>
+
+        $(document).ready(function () {
+
+            $('.btn-view-customer').click(function () {
+
+                var customerId = $(this).data('id');
+
+                $('#customerDetailContent').html(`
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-primary"></div>
+                    </div>
+                `);
+
+                var modal = new bootstrap.Modal(document.getElementById('customerDetailModal'));
+
+                modal.show();
+
+                $.get('/Customers/Details/' + customerId, function (response) {
+
+                    $('#customerDetailContent').html(response);
+
+                });
+
+            });
+
+        });
+
+    </script>
+
+}

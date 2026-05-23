@@ -1,0 +1,157 @@
+﻿@model DailyLedgerSystem.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="panel-card mb-4">
+    <div class="panel-body">
+        <form method="get" asp-action="Index">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Month</label>
+                    <select name="month" class="form-select">
+                        @foreach (var month in Model.Months)
+                        {
+                            <option value="@month.Value" selected="@month.Selected">
+                                @month.Text
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Year</label>
+                    <input type="number"
+                           name="year"
+                           value="@Model.SelectedYear"
+                           min="2000"
+                           max="2100"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        Apply Filter
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-light">
+                        Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="mb-3">
+    <h5 class="fw-bold">
+        Summary:
+        @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(Model.SelectedMonth)
+        @Model.SelectedYear
+    </h5>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="stat-card">
+            <div class="stat-icon blue"><i class="fa-solid fa-users"></i></div>
+            <div class="stat-label">Total Customers</div>
+            <h3 class="stat-value">@Model.TotalCustomers</h3>
+        </div>
+    </div>
+
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="stat-card">
+            <div class="stat-icon green"><i class="fa-solid fa-clipboard-check"></i></div>
+            <div class="stat-label">Today Entries</div>
+            <h3 class="stat-value">@Model.TodayEntries</h3>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-4 col-sm-6">
+        <div class="stat-card">
+            <div class="stat-icon purple"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+            <div class="stat-label">Monthly Sales</div>
+            <h3 class="stat-value">₹@Model.CurrentMonthTotalAmount.ToString("0.00")</h3>
+        </div>
+    </div>
+
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="stat-card">
+            <div class="stat-icon orange"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="stat-label">Collected Amount</div>
+            <h3 class="stat-value">₹@Model.PaidPayments.ToString("0.00")</h3>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-4 col-sm-6">
+        <div class="stat-card">
+            <div class="stat-icon red"><i class="fa-solid fa-clock"></i></div>
+            <div class="stat-label">Pending Amount</div>
+            <h3 class="stat-value">₹@Model.PendingPayments.ToString("0.00")</h3>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-label">Total Bills</div>
+            <h3 class="stat-value">@Model.TotalBills</h3>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-label">Paid Bills</div>
+            <h3 class="stat-value text-success">@Model.PaidBills</h3>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-label">Partial Paid Bills</div>
+            <h3 class="stat-value text-warning">@Model.PartialPaidBills</h3>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-label">Unpaid Bills</div>
+            <h3 class="stat-value text-danger">@Model.UnpaidBills</h3>
+        </div>
+    </div>
+</div>
+
+<div class="panel-card mt-4">
+    <div class="panel-header">
+        <h5>Recent Entries</h5>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-admin datatable">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model.RecentEntries)
+                {
+                    <tr>
+                        <td>@item.EntryDate.ToString("dd-MM-yyyy")</td>
+                        <td>@item.Customer?.Name</td>
+                        <td>@item.Product?.ProductName</td>
+                        <td>@item.Quantity</td>
+                        <td>₹@item.TotalAmount.ToString("0.00")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,47 @@
+﻿@model IEnumerable<DailyLedgerSystem.Models.EmailLog>
+@{
+    ViewData["Title"] = "Email Logs";
+}
+
+<div class="panel-card">
+    <div class="panel-header">
+        <h5>Email Logs</h5>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-admin datatable" data-order-column="0" data-order-direction="desc">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Email</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>Error</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.SentDate.ToString("dd-MM-yyyy HH:mm")</td>
+                        <td>@item.Customer?.Name</td>
+                        <td>@item.ToEmail</td>
+                        <td>@item.Subject</td>
+                        <td>
+                            @if (item.IsSent)
+                            {
+                                <span class="badge bg-success">Sent</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Failed</span>
+                            }
+                        </td>
+                        <td>@item.ErrorMessage</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

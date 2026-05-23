@@ -1,0 +1,100 @@
+﻿@model DailyLedgerSystem.ViewModels.PaymentUpdateViewModel
+@{
+    ViewData["Title"] = "Receive Payment";
+}
+
+<div class="form-card">
+    <h4 class="mb-4">Receive Payment</h4>
+
+    <form asp-action="Update" method="post">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <input type="hidden" asp-for="PendingAmount" />
+
+        <div class="mb-3">
+            <label asp-for="MonthlyBillId" class="form-label fw-semibold">Select Invoice</label>
+            <select asp-for="MonthlyBillId"
+                    asp-items="Model.InvoiceList"
+                    class="form-select"
+                    id="invoiceSelect">
+                <option value="">-- Select Invoice --</option>
+            </select>
+            <span asp-validation-for="MonthlyBillId" class="text-danger"></span>
+        </div>
+
+        <div class="alert alert-info" id="pendingBox">
+            Pending Amount: <strong>₹@Model.PendingAmount</strong>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="PaymentType" class="form-label fw-semibold">Payment Type</label>
+            <select asp-for="PaymentType" class="form-select" id="paymentType">
+                <option value="1">Full Paid</option>
+                <option value="2">Partial Paid</option>
+            </select>
+            <span asp-validation-for="PaymentType" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3" id="amountBox">
+            <label asp-for="Amount" class="form-label fw-semibold">Partial Amount</label>
+            <input asp-for="Amount" class="form-control" placeholder="Enter partial payment amount" />
+            <span asp-validation-for="Amount" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="PaymentDate" class="form-label fw-semibold"></label>
+            <input asp-for="PaymentDate" type="date" class="form-control" />
+            <span asp-validation-for="PaymentDate" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="PaymentMode" class="form-label fw-semibold"></label>
+            <select asp-for="PaymentMode" class="form-select">
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Cheque">Cheque</option>
+                <option value="Other">Other</option>
+            </select>
+            <span asp-validation-for="PaymentMode" class="text-danger"></span>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="Notes" class="form-label fw-semibold"></label>
+            <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Optional notes"></textarea>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-floppy-disk"></i> Save Payment
+            </button>
+
+            <a asp-controller="MonthlyBills"
+               asp-action="Index"
+               class="btn btn-light">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        function toggleAmountBox() {
+            var paymentType = $("#paymentType").val();
+
+            if (paymentType === "1") {
+                $("#amountBox").hide();
+            } else {
+                $("#amountBox").show();
+            }
+        }
+
+        $("#paymentType").on("change", toggleAmountBox);
+        toggleAmountBox();
+    </script>
+}

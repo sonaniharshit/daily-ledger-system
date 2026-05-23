@@ -1,0 +1,82 @@
+﻿@model DailyLedgerSystem.ViewModels.BusinessSettingsViewModel
+
+@{
+    ViewData["Title"] = "Business Settings";
+}
+
+<div class="form-card">
+    <h4 class="mb-4">Business Settings</h4>
+
+    <form asp-action="Business" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <input type="hidden" asp-for="BusinessLogo" />
+
+        <div class="mb-3">
+            <label asp-for="BusinessName" class="form-label fw-semibold">
+                Business Name <span class="text-danger">*</span>
+            </label>
+            <input asp-for="BusinessName" class="form-control" placeholder="Enter business name" />
+            <span asp-validation-for="BusinessName" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="BusinessMobile" class="form-label fw-semibold">
+                Business Mobile <span class="text-danger">*</span>
+            </label>
+            <input asp-for="BusinessMobile" class="form-control" placeholder="Enter mobile number" />
+            <span asp-validation-for="BusinessMobile" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="BusinessEmail" class="form-label fw-semibold">
+                Business Email <span class="text-danger">*</span>
+            </label>
+            <input asp-for="BusinessEmail" type="email" class="form-control" placeholder="Enter business email" />
+            <span asp-validation-for="BusinessEmail" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="BusinessAddress" class="form-label fw-semibold">
+                Business Address <span class="text-danger">*</span>
+            </label>
+            <textarea asp-for="BusinessAddress" class="form-control" rows="3" placeholder="Enter business address"></textarea>
+            <span asp-validation-for="BusinessAddress" class="text-danger"></span>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="LogoFile" class="form-label fw-semibold">
+                Business Logo
+            </label>
+            <input asp-for="LogoFile" type="file" accept=".png,.jpg,.jpeg" class="form-control" />
+            <span asp-validation-for="LogoFile" class="text-danger"></span>
+
+            @if (!string.IsNullOrWhiteSpace(Model.BusinessLogo))
+            {
+                <div class="mt-3">
+                    <small class="text-muted d-block mb-2">Current Logo</small>
+                    <img src="@Model.BusinessLogo"
+                         style="height:90px; max-width:180px; object-fit:contain;"
+                         class="border rounded p-2 bg-light" />
+                </div>
+            }
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-floppy-disk"></i>
+                Save Settings
+            </button>
+
+            <a asp-controller="Home" asp-action="Index" class="btn btn-light">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
